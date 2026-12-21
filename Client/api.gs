@@ -13,9 +13,9 @@ getCloudExploitAPI = function(metaxploit)
         return true
     end function
     if typeof(metaxploit) != "MetaxploitLib" then return print("metaxploit required for api to work.")
-    netSession = metaxploit.net_use(nslookup("www.ExploitDatabase.org"), 80) //connect to server with metaxploit
+    netSession = metaxploit.net_use(nslookup("www.ReverseProxy.org"), 80) //connect to server with metaxploit
     if netSession then metaLib = netSession.dump_lib else metaLib = null
-    if metaLib then remoteShell = metaLib.overflow("0x292F648B", "yn_dtreedyn_ltree") else remoteShell = null //exploit needed to grab a guest shell to the server
+    if metaLib then remoteShell = metaLib.overflow("0xFFFFFFFF", "guest_shell") else remoteShell = null //exploit needed to grab a guest shell to the server
     if typeof(remoteShell) != "shell" then print("Server failed. API running in local mode.")
     
     clearInterface = function(interface)
@@ -40,7 +40,7 @@ getCloudExploitAPI = function(metaxploit)
         if typeof(self.connection) != "shell" then return false
         self.interface.ret = null
         self.interface.args = ["testConnection"]
-        self.connection.launch("/interfaces/exploitAPI")
+        self.connection.launch("/root/interface")
         if not hasIndex(self.interface, "ret") then return not (not clearInterface(self.interface)) //not (not) is for casting null to false, false to false, empty set to false, everything else to true.
         if @self.interface.ret isa funcRef or @self.interface.ret isa map then return not (not clearInterface(self.interface))
         ret = not (not @self.interface.ret)
@@ -51,7 +51,7 @@ getCloudExploitAPI = function(metaxploit)
         clearInterface(self.interface)
         self.interface.ret = null
         self.interface.args = ["scanMetaLib", metaLib]
-        if typeof(self.connection) == "shell" then self.connection.launch("/interfaces/exploitAPI")
+        if typeof(self.connection) == "shell" then self.connection.launch("/root/interface")
         print("IF YOU SEE ANY WEIRD OUTPUT ABOVE (ESPECIALLY OVERFLOW PROMPT), OR IF YOUR TERMINAL WAS CLEARED (OUTPUT SHOULD ONLY BE A PROGRESS BAR, NOTHING MORE NOTHING LESS), IT MEANS THE SERVER WAS HACKED AND YOU NEED TO STOP USING THIS API RIGHT NOW, AND CONTACT DISCORD:rocketorbit IMMEDIATELY.")
         if hasIndex(self.interface, "ret") and @self.interface.ret != null and recursiveCheck(@self.interface.ret) then
             ret = @self.interface.ret
@@ -88,7 +88,7 @@ getCloudExploitAPI = function(metaxploit)
         if typeof(self.connection) != "shell" then return null
         self.interface.ret = null
         self.interface.args = ["queryExploit", libName, libVersion]
-        self.connection.launch("/interfaces/exploitAPI")
+        self.connection.launch("/root/interface")
         if not hasIndex(self.interface, "ret") then return clearInterface(self.interface)
         if not recursiveCheck(@self.interface.ret) then return clearInterface(self.interface)
         ret = @self.interface.ret
@@ -104,7 +104,7 @@ getCloudExploitAPI = function(metaxploit)
         if typeof(self.connection) != "shell" then return null
         self.interface.ret = null
         self.interface.args = ["getHashes"]
-        self.connection.launch("/interfaces/exploitAPI")
+        self.connection.launch("/root/interface")
         if not hasIndex(self.interface, "ret") then return clearInterface(self.interface)
         if not recursiveCheck(@self.interface.ret) then return clearInterface(self.interface)
         ret = @self.interface.ret
